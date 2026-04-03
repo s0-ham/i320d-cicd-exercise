@@ -1,19 +1,19 @@
 import pytest
 
 def fix_phone_num(phone_num_to_fix):
+    # Strip country code if 11 digits starting with 1
+    if len(phone_num_to_fix) == 11 and phone_num_to_fix[0] == '1':
+        phone_num_to_fix = phone_num_to_fix[1:]
+
     if len(phone_num_to_fix) != 10:
         raise ValueError(f"phone number must be length 10; got \"{phone_num_to_fix}\" which is of length {len(phone_num_to_fix)}")
     if not phone_num_to_fix.isdigit():
         raise ValueError(f"phone number must only contain digits; got \"{phone_num_to_fix}\"")
 
-    # given "5125558823". Split the parts, then recombine and return
-    area_code = phone_num_to_fix[0:3]  # 512 (first three digits)
-    three_part = phone_num_to_fix[3:6]  # 555 (next three digits)
-    four_part = phone_num_to_fix[6:]  # # 8823 (last four digits)
-
-    fixed_num = "(" + area_code + ")" + " " + three_part + " " + four_part
-
-    return fixed_num
+    area_code = phone_num_to_fix[0:3]
+    three_part = phone_num_to_fix[3:6]
+    four_part = phone_num_to_fix[6:]
+    return "(" + area_code + ")" + " " + three_part + " " + four_part
 
 
 def test_fix_phone_num():
@@ -36,3 +36,10 @@ def test_long_num_error():
 def test_non_digit_error():
   with pytest.raises(ValueError):
     fix_phone_num("012345678a")
+
+def test_fix_phone_num_country_code():
+    assert fix_phone_num("15125558823") == '(512) 555 8823'
+
+def test_wrong_country_code():
+    with pytest.raises(ValueError):
+        assert fix_phone_num("25125558823")
